@@ -24,8 +24,7 @@ const currentLocation = {
   cityWithinState: null,
   id: "",
 };
-function returnLocation(obj = currentLocation, state = currentLocation.state) {
-  console.log(obj, state, "returnLocation");
+function returnLocation(obj = currentLocation, state = obj.state) {
   return `${obj.city}, ${handleStateValue(obj, state)}${obj.country}`;
 }
 const activeLocations = localStorage["Active locations"]
@@ -115,14 +114,12 @@ async function getCoords(city, country, state) {
 async function handleState(city, country, state) {
   if (state !== "") {
     // Checks if there is a city present within that state
-    let res = getCoords(city, country, state);
+    let res = await getCoords(city, country, state);
     if (res && res !== "N/A") {
       updateCurrentLocationObject(city, country, state, true);
       currentLocation.id = returnLocation();
     } else if (!res) {
-      console.error(
-        `There is no ${city} within ${state}. Please either enter the correct state code or don't enter a state code.`,
-      );
+      currentLocation.cityWithinState = false;
     }
   } else {
     updateCurrentLocationObject(city, country); // No state provided
@@ -150,17 +147,23 @@ function toggleSaveLocationControls() {
 // Fetches weather from open weather map API
 async function getWeather(city, country, state) {
   handleState(city, country, state);
-  const url = setURL(city, country, state);
-  await fetch(url, { mode: `cors` })
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      weatherData = data;
-      displayWeather(weatherData);
-    })
-    .catch((err) => console.error(err));
-  toggleSaveLocationControls();
+  if (currentLocation.cityWithinState === false) {
+    const url = setURL(city, country, state);
+    await fetch(url, { mode: `cors` })
+      .then((response) => {
+        return response.json();
+      })
+      .then((data) => {
+        weatherData = data;
+        displayWeather(weatherData);
+      })
+      .catch((err) => console.error(err));
+    toggleSaveLocationControls();
+  } else {
+    console.error(
+      `There is no ${city} within ${state}. Please either enter the correct state code or don't enter a state code.`,
+    );
+  }
 }
 
 /* CREATE SAVED LOCATION BUTTONS */
@@ -305,4 +308,3 @@ saveBtn.addEventListener("click", () => {
     console.warn("Location already added");
   }
 });
-/* TODO: have `${currentLocation.city}, ${handleStateValue(currentLocation, currentLocation.state)}${currentLocation.country}` returned from a function */
