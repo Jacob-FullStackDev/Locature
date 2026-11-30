@@ -13,8 +13,7 @@ const dayNightContainer = document.getElementById("day-night-container"); // Cha
 
 /* INITIAL STATE */
 
-let unitInF = null; /* False indicates the tempature should be displayed in °C,
-true indicates the tempature should be displayed in °F and will be the default value after the first fetch */
+let unitInF = true;
 let weatherData = null;
 let localStorageSupported = true;
 const currentLocation = {
@@ -79,14 +78,6 @@ function displayWeather(temperature, isInF = true) {
   const unit = isInF ? "°C" : "°F";
   toggleUnitBtn.textContent = `In ${unit}`;
   weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(celsiusFormula) : Math.round(fahrenheitFormula)} ${unit} in ${temperature.name}, ${temperature.sys.country}`;
-}
-
-function handleToggleUnit(temperature) {
-  if (!unitInF) {
-    displayWeather(temperature, true);
-  } else {
-    displayWeather(temperature, false);
-  }
 }
 
 async function getCoords(city, country, state) {
@@ -280,8 +271,7 @@ locationInputForm.addEventListener("submit", (e) => {
 });
 
 toggleUnitBtn.addEventListener("click", () => {
-  unitInF = !unitInF; // Flips to opposite unit
-  handleToggleUnit(weatherData);
+  displayWeather(temperature, !unitInF);
 });
 
 saveBtn.addEventListener("click", () => {
