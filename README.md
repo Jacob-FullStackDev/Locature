@@ -1,4 +1,4 @@
-# **Areas Temperature**
+# **Locature**
 
 ## Features
 
@@ -23,10 +23,10 @@
 
 **Usage Instructions**
 
-1. Or visit the live version of the app at [Areas Temperature](https://jacob-fullstackdev.github.io/areas-temperature/)
+1. Or visit the live version of the app at [Locature](https://jacob-fullstackdev.github.io/locature)
 2. Alternatively, Clone the repository using the following command:
    ```bash
-   git clone git@github.com:Jacob-FullStackDev/areas-temperature.git
+   git clone git@github.com:Jacob-FullStackDev/locature.git
    ```
 
 - Video demonstration is a W.I.P

@@ -22,9 +22,11 @@ const currentLocation = {
   country: "",
   id: "",
 };
+
 function returnLocation(obj = currentLocation, state = obj.state) {
   return `${obj.city}, ${handleStateValue(obj, state)}${obj.country}`;
 }
+
 const activeLocations = localStorage["Active locations"]
   ? JSON.parse(localStorage["Active locations"])
   : [];
@@ -65,14 +67,14 @@ function storageAvailable() {
 if (!storageAvailable()) {
   localStorageSupported = false;
   console.warn(
-    "Local storage is unsupported, saved locations will be cleared after you exit or refresh the page",
+    "Local storage is unsupported, saved locations will be cleared after you exit or reload the page",
   );
 }
 
 /* GET WEATHER DATA */
-// Displays weather and handles unit conversion
 
 function displayWeather(temperature, isInF = true) {
+  // Displays weather and handles unit conversion
   const celsiusFormula = temperature.main.temp - 273.15;
   const fahrenheitFormula = ((temperature.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°C" : "°F";
@@ -129,8 +131,8 @@ function toggleSaveLocationControls() {
   saveBtn.disabled = false;
 }
 
-// Fetches weather from open weather map API
 async function getWeather(city, country, state) {
+  // Fetches weather from open weather map API
   // await handleState(city, country, state);
   const url = setURL(city, country, state);
   const locationCoords = getCoords(city, country, state);
@@ -223,6 +225,7 @@ const time = {
   currentMinutes: Number(new Date().getMinutes()),
   currentSeconds: Number(new Date().getSeconds()),
 };
+
 const dayNightState = {
   isDayTime: time.currentHours <= 18 && time.currentHours >= 6 ? true : false,
   hoursUntilSetInterval:
