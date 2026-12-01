@@ -74,6 +74,13 @@ if (!storageAvailable()) {
 
 /* GET WEATHER DATA */
 
+function toggleSaveLocationControls() {
+  // Makes toggle unit and save location buttons available after inital fetch
+  toggleUnitBtn.classList.remove("hidden");
+  saveBtn.classList.remove("hidden");
+  saveBtn.disabled = false;
+}
+
 function displayWeather(temperature, isInF = true) {
   // Displays weather and handles unit conversion
   const celsiusFormula = temperature.main.temp - 273.15;
@@ -81,6 +88,7 @@ function displayWeather(temperature, isInF = true) {
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
   weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${temperature.name}, ${temperature.sys.country}`;
+  toggleSaveLocationControls();
 }
 
 async function getCoords(city, country, state) {
@@ -127,13 +135,6 @@ function setURL(city, country, state) {
   } else {
     return `https://api.openweathermap.org/data/2.5/weather?q=${city},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`;
   }
-}
-
-function toggleSaveLocationControls() {
-  // Makes toggle unit and save location buttons available after inital fetch
-  toggleUnitBtn.classList.remove("hidden");
-  saveBtn.classList.remove("hidden");
-  saveBtn.disabled = false;
 }
 
 async function getWeather(city, country, state) {
@@ -275,7 +276,7 @@ locationInputForm.addEventListener("submit", (e) => {
 });
 
 toggleUnitBtn.addEventListener("click", () => {
-  displayWeather(temperature, !unitInF);
+  displayWeather(weatherData, !unitInF);
 });
 
 saveBtn.addEventListener("click", () => {
