@@ -78,9 +78,9 @@ function displayWeather(temperature, isInF = true) {
   // Displays weather and handles unit conversion
   const celsiusFormula = temperature.main.temp - 273.15;
   const fahrenheitFormula = ((temperature.main.temp - 273.15) * 9) / 5 + 32;
-  const unit = isInF ? "°C" : "°F";
+  const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(celsiusFormula) : Math.round(fahrenheitFormula)} ${unit} in ${temperature.name}, ${temperature.sys.country}`;
+  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${temperature.name}, ${temperature.sys.country}`;
 }
 
 async function getCoords(city, country, state) {
