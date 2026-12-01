@@ -111,7 +111,6 @@ async function handleCityInState(city, country, state) {
   if (state !== "") {
     // Checks if there is a city present within that state
     const locationCoords = await getCoords(city, country, state);
-    console.log(locationCoords);
     if (
       locationCoords.lat === weatherData.coord.lat &&
       locationCoords.lon === weatherData.coord.lon
@@ -146,7 +145,6 @@ async function getWeather(city, country, state) {
     })
     .then((data) => {
       weatherData = data;
-      console.log(data);
     })
     .catch((err) => console.error(err));
   handleCityInState(city, country, state);
@@ -181,8 +179,8 @@ function utilizeLocationBtns(
 function createLocationBtns(city, country, state, obj) {
   const savedLocationContainerEl = document.createElement("div");
   const savedLocationBtn = document.createElement("button");
-  savedLocationContainerEl.id = `${city}, ${handleStateValue(obj, state)}${country}`;
-  savedLocationBtn.textContent = `Fetch ${city}, ${handleStateValue(obj, state)}${country}`;
+  savedLocationContainerEl.id = returnLocation(obj, obj.state);
+  savedLocationBtn.textContent = `Fetch ${returnLocation(obj, obj.state)}`;
   currentLocation.id = savedLocationContainerEl.id;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
@@ -268,7 +266,6 @@ locationInputForm.addEventListener("submit", (e) => {
   const tempCity = cityInputEl.value;
   const tempCountry = countryInputEl.value;
   const tempState = stateInputEl.value;
-  console.log(tempCity, tempState, tempCountry);
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
