@@ -39,10 +39,11 @@ function handleStateValue(obj, state) {
   }
 }
 
-function updateCurrentLocationObject(city, country, state) {
+function updateCurrentLocationObject(city, country, state = null) {
   currentLocation.city = city;
   currentLocation.country = country;
   currentLocation.state = state;
+  // set currentLocation.id: returnLocation(obj = currentLocation, state = obj.state)
 }
 
 /* LOCAL STORAGE */
@@ -83,7 +84,7 @@ function displayWeather(temperature, isInF = true) {
 }
 
 async function getCoords(city, country, state) {
-  fetch(
+  return await fetch(
     `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
   )
     .then((res) => {
@@ -101,18 +102,22 @@ async function handleCityInState(city, country, state) {
   /* TODO: Should check if coords match getWeather */
   if (state !== "") {
     // Checks if there is a city present within that state
-    let res = await getCoords(city, country, state);
+    const locationCoords = await getCoords(city, country, state);
+    console.log(locationCoords);
     if (
-      locationCoords.lat === weatherData.lat &&
-      locationCoords.lon === weatherData.lon
+      locationCoords.lat === weatherData.coord.lat &&
+      locationCoords.lon === weatherData.coord.lon
     ) {
-      displayWeather(temperature, unitInF === null ? true : unitInF);
       updateCurrentLocationObject(city, country, state, true);
       currentLocation.id = returnLocation();
-    } else if (!res) {
     } else {
-      // updateCurrentLocationObject(city, country); // No state provided
+      console.error(
+        `There is no ${city} within ${state}. Please either enter the correct state code or don't enter a state code.`,
+      );
     }
+  } else {
+    updateCurrentLocationObject(city, country);
+    currentLocation.id = returnLocation();
   }
 }
 
@@ -133,23 +138,18 @@ function toggleSaveLocationControls() {
 
 async function getWeather(city, country, state) {
   // Fetches weather from open weather map API
-  // await handleState(city, country, state);
   const url = setURL(city, country, state);
-  const locationCoords = getCoords(city, country, state);
   await fetch(url, { mode: `cors` })
     .then((response) => {
       return response.json();
     })
     .then((data) => {
       weatherData = data;
-      console.log(data.coord.lat, data.coord.lon);
+      console.log(data);
     })
     .catch((err) => console.error(err));
-  toggleSaveLocationControls();
-
-  // console.error(
-  //   `There is no ${city} within ${state}. Please either enter the correct state code or don't enter a state code.`,
-  // );
+  handleCityInState(city, country, state);
+  displayWeather(weatherData, unitInF);
 }
 
 /* CREATE SAVED LOCATION BUTTONS */
@@ -267,6 +267,7 @@ locationInputForm.addEventListener("submit", (e) => {
   const tempCity = cityInputEl.value;
   const tempCountry = countryInputEl.value;
   const tempState = stateInputEl.value;
+  console.log(tempCity, tempState, tempCountry);
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
