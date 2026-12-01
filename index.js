@@ -276,7 +276,8 @@ locationInputForm.addEventListener("submit", (e) => {
 });
 
 toggleUnitBtn.addEventListener("click", () => {
-  displayWeather(weatherData, !unitInF);
+  unitInF = !unitInF;
+  displayWeather(weatherData, unitInF);
 });
 
 saveBtn.addEventListener("click", () => {
