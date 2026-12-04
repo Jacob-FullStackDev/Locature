@@ -43,7 +43,7 @@ function updateCurrentLocationObject(city, country, state) {
   currentLocation.city = city;
   currentLocation.country = country;
   currentLocation.state = state;
-  // set currentLocation.id: returnLocation(obj = currentLocation, state = obj.state)
+  currentLocation.id = returnLocation(currentLocation, currentLocation.state);
 }
 
 /* LOCAL STORAGE */
@@ -114,7 +114,6 @@ async function isValidLocation(city, country, state) {
       location.country,
       location.state,
     );
-    currentLocation.id = returnLocation();
     return true;
   } else {
     return false;
