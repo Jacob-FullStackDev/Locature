@@ -18,7 +18,7 @@ let weatherData = null;
 let localStorageSupported = true;
 const currentLocation = {
   city: "",
-  state: null,
+  state: "",
   country: "",
   id: "",
 };
@@ -39,7 +39,7 @@ function handleStateValue(obj, state) {
   }
 }
 
-function updateCurrentLocationObject(city, country, state = null) {
+function updateCurrentLocationObject(city, country, state) {
   currentLocation.city = city;
   currentLocation.country = country;
   currentLocation.state = state;
@@ -107,14 +107,13 @@ async function getLocation(city, country, state) {
 }
 
 async function isValidLocation(city, country, state) {
-  if (!state) {
-    updateCurrentLocationObject(city, country);
-    currentLocation.id = returnLocation();
-    return true;
-  }
   const location = await getLocation(city, country, state);
   if (location.state.toLowerCase() === state.toLowerCase() || !state) {
-    updateCurrentLocationObject(city, country, state);
+    updateCurrentLocationObject(
+      location.name,
+      location.country,
+      location.state,
+    );
     currentLocation.id = returnLocation();
     return true;
   } else {
@@ -134,7 +133,6 @@ async function getWeather(city, country, state) {
   // Fetches weather from open weather map API
   const url = setURL(city, country, state);
   const isValidLocationRes = await isValidLocation(city, country, state);
-  console.log(isValidLocationRes);
   if (isValidLocationRes) {
     await fetch(url, { mode: `cors` })
       .then((response) => {
