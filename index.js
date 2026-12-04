@@ -81,50 +81,44 @@ function toggleSaveLocationControls() {
   saveBtn.disabled = false;
 }
 
-function displayWeather(temperature, isInF = true) {
+function displayWeather(data, isInF = true) {
   // Displays weather and handles unit conversion
-  const celsiusFormula = temperature.main.temp - 273.15;
-  const fahrenheitFormula = ((temperature.main.temp - 273.15) * 9) / 5 + 32;
+  const celsiusFormula = data.main.temp - 273.15;
+  const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${temperature.name}, ${temperature.sys.country}`;
+  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(currentLocation, currentLocation.state)}`;
   toggleSaveLocationControls();
 }
 
-async function getCoords(city, country, state) {
-  return await fetch(
+async function getLocation(city, country, state) {
+  return fetch(
     `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
   )
     .then((res) => {
       return res.json();
     })
     .then((location) => {
-      return { lat: location[0].lat, lon: location[0].lon };
+      return location[0];
     })
     .catch((err) => {
       console.error(err);
     });
 }
 
-async function handleCityInState(city, country, state) {
-  /* TODO: Should check if coords match getWeather */
-  if (state !== "") {
-    // Checks if there is a city present within that state
-    const locationCoords = await getCoords(city, country, state);
-    if (
-      locationCoords.lat === weatherData.coord.lat &&
-      locationCoords.lon === weatherData.coord.lon
-    ) {
-      updateCurrentLocationObject(city, country, state, true);
-      currentLocation.id = returnLocation();
-    } else {
-      console.error(
-        `There is no ${city} within ${state}. Please either enter the correct state code or don't enter a state code.`,
-      );
-    }
-  } else {
+async function isValidLocation(city, country, state) {
+  if (!state) {
     updateCurrentLocationObject(city, country);
     currentLocation.id = returnLocation();
+    return true;
+  }
+  const location = await getLocation(city, country, state);
+  if (location.state.toLowerCase() === state.toLowerCase() || !state) {
+    updateCurrentLocationObject(city, country, state);
+    currentLocation.id = returnLocation();
+    return true;
+  } else {
+    return false;
   }
 }
 
@@ -139,16 +133,23 @@ function setURL(city, country, state) {
 async function getWeather(city, country, state) {
   // Fetches weather from open weather map API
   const url = setURL(city, country, state);
-  await fetch(url, { mode: `cors` })
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      weatherData = data;
-    })
-    .catch((err) => console.error(err));
-  handleCityInState(city, country, state);
-  displayWeather(weatherData, unitInF);
+  const isValidLocationRes = await isValidLocation(city, country, state);
+  console.log(isValidLocationRes);
+  if (isValidLocationRes) {
+    await fetch(url, { mode: `cors` })
+      .then((response) => {
+        return response.json();
+      })
+      .then((data) => {
+        weatherData = data;
+      })
+      .catch((err) => console.error(err));
+    displayWeather(weatherData, unitInF);
+  } else {
+    console.error(
+      `There is no ${city} within ${state}. Please either enter the correct state (not a state code, i.e. enter Colorado instead of CO) or don't enter a state.`,
+    );
+  }
 }
 
 /* CREATE SAVED LOCATION BUTTONS */
@@ -263,9 +264,9 @@ const interval = setInterval(() => {
 
 locationInputForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  const tempCity = cityInputEl.value;
-  const tempCountry = countryInputEl.value;
-  const tempState = stateInputEl.value;
+  const tempCity = cityInputEl.value.trim();
+  const tempCountry = countryInputEl.value.trim();
+  const tempState = stateInputEl.value.trim();
   cityInputEl.value = "";
   countryInputEl.value = "";
   stateInputEl.value = "";
