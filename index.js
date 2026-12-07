@@ -50,15 +50,15 @@ function updateCurrentLocationObject(city, country, state) {
 
 function storageAvailable() {
   try {
-    let storage = window["sessionStorage"];
+    let storage = window["localStorage"];
     const x = "__storage_test__";
     storage.setItem(x, x);
     storage.removeItem(x);
     return true;
-  } catch (e) {
+  } catch (err) {
     return (
-      e instanceof DOMException &&
-      e.name === "QuotaExceededError" &&
+      err instanceof DOMException &&
+      err.name === "QuotaExceededError" &&
       storage &&
       storage.length !== 0
     );
@@ -275,8 +275,10 @@ toggleUnitBtn.addEventListener("click", () => {
 });
 function saveLocationToLocalStorage(locationObj) {
   if (localStorageSupported) {
-    activeLocations.push({ ...locationObj });
-    localStorage.setItem("Active locations", JSON.stringify(activeLocations));
+    try {
+      activeLocations.push({ ...locationObj });
+      localStorage.setItem("Active locations", JSON.stringify(activeLocations));
+    } catch (err) {}
   } else
     console.warn(
       "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
