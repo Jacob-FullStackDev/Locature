@@ -20,30 +20,21 @@ const currentLocation = {
   city: "",
   state: "",
   country: "",
-  id: "",
 };
 
-function returnLocation(obj = currentLocation, state = obj.state) {
-  return `${obj.city}, ${handleStateValue(obj, state)}${obj.country}`;
+function returnLocation(obj = currentLocation) {
+  return `${obj.city}, ${obj.state}, ${obj.country}`;
 }
 
 const activeLocations = localStorage["Active locations"]
   ? JSON.parse(localStorage["Active locations"])
   : [];
 
-function handleStateValue(obj, state) {
-  if (obj.state) {
-    return `${state}, `;
-  } else {
-    return "";
-  }
-}
-
 function updateCurrentLocationObject(city, country, state) {
   currentLocation.city = city;
   currentLocation.country = country;
   currentLocation.state = state;
-  currentLocation.id = returnLocation(currentLocation, currentLocation.state);
+  currentLocation.id = returnLocation(currentLocation);
 }
 
 /* LOCAL STORAGE */
@@ -87,7 +78,7 @@ function displayWeather(data, isInF = true) {
   const fahrenheitFormula = ((data.main.temp - 273.15) * 9) / 5 + 32;
   const unit = isInF ? "°F" : "°C";
   toggleUnitBtn.textContent = `In ${unit}`;
-  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(currentLocation, currentLocation.state)}`;
+  weatherDisplayEl.textContent = `It is currently ${isInF ? Math.round(fahrenheitFormula) : Math.round(celsiusFormula)} ${unit} in ${returnLocation(currentLocation)}`;
   toggleSaveLocationControls();
 }
 
@@ -176,8 +167,8 @@ function utilizeLocationBtns(
 function createLocationBtns(city, country, state, obj) {
   const savedLocationContainerEl = document.createElement("div");
   const savedLocationBtn = document.createElement("button");
-  savedLocationContainerEl.id = returnLocation(obj, obj.state);
-  savedLocationBtn.textContent = `Fetch ${returnLocation(obj, obj.state)}`;
+  savedLocationContainerEl.id = returnLocation(obj);
+  savedLocationBtn.textContent = `Fetch ${returnLocation(obj)}`;
   currentLocation.id = savedLocationContainerEl.id;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
@@ -273,6 +264,7 @@ toggleUnitBtn.addEventListener("click", () => {
   unitInF = !unitInF;
   displayWeather(weatherData, unitInF);
 });
+
 function saveLocationToLocalStorage(locationObj) {
   if (localStorageSupported) {
     try {
@@ -297,10 +289,11 @@ function saveLocationToLocalStorage(locationObj) {
       "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
     );
 }
+
 saveBtn.addEventListener("click", () => {
   // Checks if location has been added
   saveBtn.disabled = true;
-  if (!document.getElementById(`${returnLocation()}`)) {
+  if (!document.getElementById(`${returnLocation(currentLocation)}`)) {
     createLocationBtns(
       currentLocation.city,
       currentLocation.country,
