@@ -278,7 +278,20 @@ function saveLocationToLocalStorage(locationObj) {
     try {
       activeLocations.push({ ...locationObj });
       localStorage.setItem("Active locations", JSON.stringify(activeLocations));
-    } catch (err) {}
+    } catch (err) {
+      if (
+        err.name === "QuotaExceededError" ||
+        err.name === "NS_ERROR_DOM_QUOTA_REACHED"
+      ) {
+        console.error(
+          "Local storage is full, couldn't save location to local storage, to save it please delete a few locations to clear space.",
+        );
+      } else {
+        console.error(
+          `There was an error saving location to localStorage: ${err.message}`,
+        );
+      }
+    }
   } else
     console.warn(
       "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
