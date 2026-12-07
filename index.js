@@ -163,7 +163,6 @@ function utilizeLocationBtns(
   savedLocationBtn.addEventListener("click", () => {
     getWeather(city, country, state);
   });
-
   removeSavedLocationBtn.addEventListener("click", (e) => {
     const removedLocationIdx = activeLocations.findIndex(
       ({ id }) => id === e.target.parentElement.id,
@@ -274,7 +273,15 @@ toggleUnitBtn.addEventListener("click", () => {
   unitInF = !unitInF;
   displayWeather(weatherData, unitInF);
 });
-
+function saveLocationToLocalStorage(locationObj) {
+  if (localStorageSupported) {
+    activeLocations.push({ ...locationObj });
+    localStorage.setItem("Active locations", JSON.stringify(activeLocations));
+  } else
+    console.warn(
+      "Location couldn't be saved to local storage, the saved location will be cleared after you exit or reload the page",
+    );
+}
 saveBtn.addEventListener("click", () => {
   // Checks if location has been added
   saveBtn.disabled = true;
@@ -285,9 +292,7 @@ saveBtn.addEventListener("click", () => {
       currentLocation.state,
       currentLocation,
     );
-    // Adds to local storage
-    activeLocations.push({ ...currentLocation });
-    localStorage.setItem("Active locations", JSON.stringify(activeLocations));
+    saveLocationToLocalStorage(currentLocation);
   } else {
     console.warn("Location already added");
   }
