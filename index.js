@@ -172,11 +172,11 @@ function utilizeLocationBtns(
   });
 }
 
-function createLocationBtns(city, state, country, obj) {
+function createLocationBtns(city, state, country, locationObj) {
   const savedLocationContainerEl = document.createElement("div");
   const savedLocationBtn = document.createElement("button");
-  savedLocationContainerEl.id = returnLocation(obj);
-  savedLocationBtn.textContent = `Fetch ${returnLocation(obj)}`;
+  savedLocationContainerEl.id = returnLocation(locationObj);
+  savedLocationBtn.textContent = `Fetch ${returnLocation(locationObj)}`;
   currentLocation.id = savedLocationContainerEl.id;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
