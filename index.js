@@ -22,8 +22,8 @@ const currentLocation = {
   country: "",
 };
 
-function returnLocation(obj = currentLocation) {
-  return `${obj.city}, ${obj.state}, ${obj.country}`;
+function returnLocation(location = currentLocation) {
+  return `${location.city}, ${location.state}, ${location.country}`;
 }
 
 const activeLocations = localStorage["Active locations"]
@@ -83,14 +83,22 @@ function displayWeather(data, isInF = true) {
 }
 
 async function getLocation(city, country, state) {
+  let success;
   return fetch(
-    `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
+    `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}`,
   )
     .then((res) => {
-      return res.json();
+      if (!res.ok) {
+        success = false;
+        console.error(`Couldn't run valid state check: ${res.status}`);
+        console.log(res);
+      } else {
+        success = true;
+        return res.json();
+      }
     })
     .then((location) => {
-      return location[0];
+      if (success) return location[0];
     })
     .catch((err) => {
       console.error(err);
