@@ -16,7 +16,7 @@ const dayNightContainer = document.getElementById("day-night-container"); // Cha
 let unitInF = true;
 let weatherData = null;
 let localStorageSupported = true;
-const currentLocation = {
+let currentLocation = {
   city: "",
   state: "",
   country: "",
@@ -29,13 +29,6 @@ function returnLocation(location = currentLocation) {
 const activeLocations = localStorage["Active locations"]
   ? JSON.parse(localStorage["Active locations"])
   : [];
-
-function updateCurrentLocationObject(city, state, country) {
-  currentLocation.city = city;
-  currentLocation.country = country;
-  currentLocation.state = state;
-  currentLocation.id = returnLocation(currentLocation);
-}
 
 /* LOCAL STORAGE */
 
@@ -85,13 +78,12 @@ function displayWeather(data, isInF = true) {
 async function getLocation(city, state, country) {
   let success;
   return fetch(
-    `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}`,
+    `http://api.openweathermap.org/geo/1.0/direct?q=${city},${state},${country}&appid=f604db20a39eb25fb77c35625cd7a41c`,
   )
     .then((res) => {
       if (!res.ok) {
         success = false;
         console.error(`Couldn't run valid state check: ${res.status}`);
-        console.log(res);
       } else {
         success = true;
         return res.json();
@@ -108,11 +100,11 @@ async function getLocation(city, state, country) {
 async function isValidLocation(city, state, country) {
   const location = await getLocation(city, state, country);
   if (location.state.toLowerCase() === state.toLowerCase() || !state) {
-    updateCurrentLocationObject(
-      location.name,
-      location.country,
-      location.state,
-    );
+    currentLocation = {
+      city: city,
+      state: state,
+      country: country,
+    };
     return true;
   } else {
     return false;
@@ -172,11 +164,11 @@ function utilizeLocationBtns(
   });
 }
 
-function createLocationBtns(city, state, country, locationObj) {
+function createLocationBtns(city, state, country, obj) {
   const savedLocationContainerEl = document.createElement("div");
   const savedLocationBtn = document.createElement("button");
-  savedLocationContainerEl.id = returnLocation(locationObj);
-  savedLocationBtn.textContent = `Fetch ${returnLocation(locationObj)}`;
+  savedLocationContainerEl.id = returnLocation(obj);
+  savedLocationBtn.textContent = `Fetch ${returnLocation(obj)}`;
   currentLocation.id = savedLocationContainerEl.id;
   const removeSavedLocationBtn = document.createElement("button");
   removeSavedLocationBtn.textContent = "Remove location";
